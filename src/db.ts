@@ -89,6 +89,9 @@ function migrate(db: DatabaseSync): void {
   if (!runColNames.has("notify_url")) {
     db.exec("ALTER TABLE runs ADD COLUMN notify_url TEXT");
   }
+  if (!runColNames.has("priority")) {
+    db.exec("ALTER TABLE runs ADD COLUMN priority INTEGER NOT NULL DEFAULT 2");
+  }
 }
 
 export function getDbPath(): string {

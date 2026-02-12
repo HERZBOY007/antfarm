@@ -8,6 +8,7 @@ export type RunInfo = {
   context: string;
   created_at: string;
   updated_at: string;
+  priority: number;
 };
 
 export type StepInfo = {

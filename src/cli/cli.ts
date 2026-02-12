@@ -335,7 +335,8 @@ async function main() {
     if (runs.length === 0) { console.log("No workflow runs found."); return; }
     console.log("Workflow runs:");
     for (const r of runs) {
-      console.log(`  [${r.status.padEnd(9)}] ${r.id.slice(0, 8)}  ${r.workflow_id.padEnd(14)}  ${r.task.slice(0, 50)}${r.task.length > 50 ? "..." : ""}`);
+      const prioLabel = r.priority === 1 ? "HIGH" : r.priority === 3 ? "LOW" : "MED";
+      console.log(`  [${r.status.padEnd(9)}] ${prioLabel.padEnd(5)} ${r.id.slice(0, 8)}  ${r.workflow_id.padEnd(14)}  ${r.task.slice(0, 50)}${r.task.length > 50 ? "..." : ""}`);
     }
     return;
   }

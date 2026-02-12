@@ -57,3 +57,23 @@ Started: 2026-02-11 05:47 ET
 - Files changed: src/installer/status.ts, src/cli/cli.ts, tests/priority-display.test.ts (new)
 - **Learnings:** Priority label mapping: ternary chain `1→HIGH, 3→LOW, default→MED`
 ---
+
+## 2026-02-12 10:36 - US-005: Add workflow priority CLI command to change run priority
+- Added `workflow priority <run-id> <1|2|3>` action in src/cli/cli.ts
+- Supports prefix match on run ID (same pattern as resume)
+- Validates priority is 1, 2, or 3; updates runs table with new priority
+- Added command to printUsage()
+- Created tests/priority-command.test.ts with 7 tests: HIGH/LOW update, invalid 4/0, nonexistent run, prefix match, usage display
+- **Learnings:** Same prefix-match pattern as resume: `WHERE id = ? OR id LIKE ?`
+---
+
+## 2026-02-12 11:06Z - US-006: Integration tests for priority-based step claiming
+- Created tests/priority-integration.test.ts with 4 integration tests
+- Tests import claimStep directly and manipulate DB to verify priority ordering
+- Test 1: Higher priority (1) claimed before lower (3) regardless of creation order
+- Test 2: Same priority → older run claimed first
+- Test 3: Default priority is 2 when omitted from INSERT
+- Test 4: Priority trumps creation time (old p3 vs new p1)
+- All 35 tests pass, build succeeds
+- **Learnings:** Can import compiled modules directly for integration tests via `await import("../dist/...")`; getDb() returns shared singleton so direct DB manipulation works for test setup
+---

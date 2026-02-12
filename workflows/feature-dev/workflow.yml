@@ -86,7 +86,7 @@ steps:
       {{task}}
 
       Instructions:
-      1. Explore the codebase to understand the stack, conventions, and patterns
+      1. Explore the codebase at /home/clawd-bp/.openclaw/worktrees/antfarm to understand the stack, conventions, and patterns
       2. Break the task into small user stories (max 20)
       3. Order by dependency: schema/DB first, backend, frontend, integration
       4. Each story must fit in one developer session (one context window)
@@ -95,10 +95,13 @@ steps:
       7. Every story MUST include test criteria — "Tests for [feature] pass"
       8. The developer is expected to write tests as part of each story
 
+      IMPORTANT: The repo is at /home/clawd-bp/.openclaw/worktrees/antfarm — work there, NOT in the main workspace!
+      IMPORTANT: Stay on dev branch! KEIN Branch-Wechsel! Commit directly to dev.
+
       Reply with:
       STATUS: done
-      REPO: /path/to/repo
-      BRANCH: feature-branch-name
+      REPO: /home/clawd-bp/.openclaw/worktrees/antfarm
+      BRANCH: dev
       STORIES_JSON: [ ... array of story objects ... ]
     expects: "STATUS: done"
     max_retries: 2
@@ -117,12 +120,13 @@ steps:
       BRANCH: {{branch}}
 
       Instructions:
-      1. cd into the repo
-      2. Create the feature branch (git checkout -b {{branch}})
+      1. cd into the repo ({{repo}})
+      2. Do NOT create a new branch! Sync to latest: git fetch origin dev && git reset --hard origin/dev. Push with: git push origin HEAD:dev
       3. Read package.json, CI config, test config to understand the build/test setup
       4. Run the build to establish a baseline
       5. Run the tests to establish a baseline
       6. Report what you found
+      IMPORTANT: KEIN Branch-Wechsel! Bleib auf dev! Commit direkt auf dev.
 
       Reply with:
       STATUS: done
@@ -286,16 +290,14 @@ steps:
       PROGRESS LOG:
       {{progress}}
 
-      Create a PR with:
-      - Clear title summarizing the change
-      - Description explaining what and why
-      - Reference to what was tested
+      Push all commits to origin dev:
+      cd {{repo}} && git push origin dev
 
-      Use: gh pr create
+      Do NOT create a PR. We work directly on dev.
 
       Reply with:
       STATUS: done
-      PR: URL to the pull request
+      PR: pushed-to-dev
     expects: "STATUS: done"
     on_fail:
       escalate_to: human

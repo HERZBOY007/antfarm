@@ -20,10 +20,40 @@ Started: 2026-02-11 05:47 ET
 - **Learnings:** CLI uses simple if-chain for command routing, not a framework
 ---
 
+## 2026-02-12 09:17 - US-001: Add priority column to runs table
+- Added `priority INTEGER NOT NULL DEFAULT 2` column migration to `src/db.ts` using existing backwards-compat pattern
+- Created `tests/priority-column.test.ts` with 4 tests: default value, idempotency, value range, getDb integration
+- **Learnings:** ESM project - use `await import()` not `require()` in tests; migration pattern: PRAGMA table_info + conditional ALTER TABLE
+---
+
 ## 2026-02-11 05:52 - US-002: Wire ant command into CLI and add tests
 - Created `tests/ant.test.ts` with 3 CLI integration tests (ASCII art, quote output, hidden from help)
 - Tests use child_process.execFileSync to run the actual CLI binary
 - All acceptance criteria verified: CLI works, hidden from help, tests pass, build passes
 - Files changed: `tests/ant.test.ts` (new)
 - **Learnings:** Node 22 runs .ts files directly with type stripping; tests in `tests/` use this approach
+---
+
+## 2026-02-12 09:32 - US-002: Accept --priority flag in workflow run CLI command
+- Added --priority flag parsing in src/cli/cli.ts (same pattern as --notify-url: indexOf + splice)
+- Added priority param to runWorkflow() in src/installer/run.ts, defaults to 2, included in INSERT
+- Validation: must be 1, 2, or 3; exits with error otherwise
+- Created tests/priority-flag.test.ts with 6 tests: default priority, priority 1, priority 3, invalid 5, invalid 0, non-numeric
+- **Learnings:** CLI flag pattern: indexOf on runArgs, extract value, splice(idx, 2) to remove before joining remaining as task title
+---
+
+## 2026-02-12 10:04 - US-003: Prioritize step claiming by run priority
+- Added ORDER BY r.priority ASC, r.created_at ASC to claimStep() SQL in src/installer/step-ops.ts
+- Created tests/priority-claim.test.ts with 4 tests: source check, compiled check, NO_WORK behavior, ORDER BY positioning
+- Files changed: src/installer/step-ops.ts (modified), tests/priority-claim.test.ts (new)
+- **Learnings:** claimStep() is in src/installer/step-ops.ts around line 300; single query change for priority ordering
+---
+
+## 2026-02-12 10:09 - US-004: Show priority column in workflow runs listing
+- Added `priority: number` to RunInfo type in src/installer/status.ts
+- Updated runs display in src/cli/cli.ts to show HIGH/MED/LOW label (mapped from 1/2/3)
+- Format: `[status   ] HIGH  abc12345  workflow-id     task...`
+- Created tests/priority-display.test.ts with 6 tests: mapping checks, output format, RunInfo type
+- Files changed: src/installer/status.ts, src/cli/cli.ts, tests/priority-display.test.ts (new)
+- **Learnings:** Priority label mapping: ternary chain `1→HIGH, 3→LOW, default→MED`
 ---

@@ -95,6 +95,7 @@ function printUsage() {
       "antfarm workflow status <query>      Check run status (task substring, run ID prefix)",
       "antfarm workflow runs                List all workflow runs",
       "antfarm workflow resume <run-id>     Resume a failed run from where it left off",
+      "antfarm workflow priority <run-id> <1|2|3>  Change run priority (1=HIGH, 2=MEDIUM, 3=LOW)",
       "",
       "antfarm dashboard [start] [--port N]   Start dashboard daemon (default: 3333)",
       "antfarm dashboard stop                  Stop dashboard daemon",
@@ -537,6 +538,26 @@ async function main() {
     process.stdout.write(
       [`Run: ${run.id}`, `Workflow: ${run.workflowId}`, `Task: ${run.task}`, `Status: ${run.status}`].join("\n") + "\n",
     );
+    return;
+  }
+
+  if (action === "priority") {
+    if (!target) { process.stderr.write("Missing run-id.\n"); printUsage(); process.exit(1); }
+    const prioArg = args[3];
+    if (!prioArg) { process.stderr.write("Missing priority value.\n"); printUsage(); process.exit(1); }
+    const prio = Number(prioArg);
+    if (![1, 2, 3].includes(prio)) {
+      process.stderr.write(`Invalid priority: ${prioArg}. Must be 1, 2, or 3.\n`);
+      process.exit(1);
+    }
+    const db = (await import("../db.js")).getDb();
+    const run = db.prepare(
+      "SELECT id FROM runs WHERE id = ? OR id LIKE ?"
+    ).get(target, `${target}%`) as { id: string } | undefined;
+    if (!run) { process.stderr.write(`Run not found: ${target}\n`); process.exit(1); }
+    db.prepare("UPDATE runs SET priority = ?, updated_at = datetime('now') WHERE id = ?").run(prio, run.id);
+    const label = prio === 1 ? "HIGH" : prio === 3 ? "LOW" : "MEDIUM";
+    process.stdout.write(`Run ${run.id.slice(0, 8)} priority set to ${label} (${prio})\n`);
     return;
   }
 

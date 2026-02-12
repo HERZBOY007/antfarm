@@ -93,8 +93,8 @@ steps:
 
       Reply with:
       STATUS: done
-      REPO: /path/to/repo
-      BRANCH: bugfix-branch-name
+      REPO: /home/clawd-bp/.openclaw/worktrees/antfarm
+      BRANCH: dev
       SEVERITY: critical|high|medium|low
       AFFECTED_AREA: what files/modules are affected
       REPRODUCTION: how to reproduce the bug
@@ -143,7 +143,7 @@ steps:
 
       Instructions:
       1. cd into the repo
-      2. Create the bugfix branch (git checkout -b {{branch}} from main)
+      2. Do NOT create a new branch! Sync to latest: git fetch origin dev && git reset --hard origin/dev. Push with: git push origin HEAD:dev
       3. Read package.json, CI config, test config to understand build/test setup
       4. Run the build to establish a baseline
       5. Run the tests to establish a baseline
@@ -179,7 +179,7 @@ steps:
       {{verify_feedback}}
 
       Instructions:
-      1. cd into the repo, checkout the branch
+      1. cd into the repo ({{repo}}). Stay on dev! KEIN Branch-Wechsel!
       2. Implement the fix based on the root cause and fix approach
       3. Write a regression test that would have caught this bug
       4. Run {{build_cmd}} to verify the build passes
@@ -275,7 +275,7 @@ steps:
       {{verified}}
       ```
 
-      Use: gh pr create
+      
 
       Reply with:
       STATUS: done

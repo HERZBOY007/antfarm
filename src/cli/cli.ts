@@ -513,15 +513,26 @@ async function main() {
 
   if (action === "run") {
     let notifyUrl: string | undefined;
+    let priority: number | undefined;
     const runArgs = args.slice(3);
     const nuIdx = runArgs.indexOf("--notify-url");
     if (nuIdx !== -1) {
       notifyUrl = runArgs[nuIdx + 1];
       runArgs.splice(nuIdx, 2);
     }
+    const prIdx = runArgs.indexOf("--priority");
+    if (prIdx !== -1) {
+      const raw = Number(runArgs[prIdx + 1]);
+      if (![1, 2, 3].includes(raw)) {
+        process.stderr.write(`Invalid priority: ${runArgs[prIdx + 1]}. Must be 1, 2, or 3.\n`);
+        process.exit(1);
+      }
+      priority = raw;
+      runArgs.splice(prIdx, 2);
+    }
     const taskTitle = runArgs.join(" ").trim();
     if (!taskTitle) { process.stderr.write("Missing task title.\n"); printUsage(); process.exit(1); }
-    const run = await runWorkflow({ workflowId: target, taskTitle, notifyUrl });
+    const run = await runWorkflow({ workflowId: target, taskTitle, notifyUrl, priority });
     process.stdout.write(
       [`Run: ${run.id}`, `Workflow: ${run.workflowId}`, `Task: ${run.task}`, `Status: ${run.status}`].join("\n") + "\n",
     );
